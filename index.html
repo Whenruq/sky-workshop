@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sky Workshop — One Room, Infinite Worlds</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header id="hud">
+  <h1>Sky Workshop</h1>
+  <p id="hint">Drag to look around. Click the workbench, the round window, and the map table.</p>
+  <div id="progress" aria-label="Stations activated">
+    <span class="dot" id="dot-workbench" title="Workbench"></span>
+    <span class="dot" id="dot-window" title="Window"></span>
+    <span class="dot" id="dot-map" title="Map table"></span>
+  </div>
+</header>
+
+<div id="caption" hidden></div>
+
+<div id="finale" hidden>
+  <h2>The workshop is a cockpit now.</h2>
+  <p>The room never grew. The worlds inside it did.</p>
+  <button id="again" type="button">Explore again</button>
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
