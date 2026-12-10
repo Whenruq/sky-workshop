@@ -1,26 +1,26 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; background: #1a2233; font-family: Georgia, 'Times New Roman', serif; }
+html, body { height: 100%; overflow: hidden; background: #173f42; font-family: Georgia, 'Times New Roman', serif; }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 #hud {
   position: fixed; top: 0; left: 0; right: 0;
   padding: 18px 20px 0; text-align: center; pointer-events: none;
-  color: #f5e9d3; text-shadow: 0 2px 12px rgba(0,0,0,.65);
+  color: #fff3d6; text-shadow: 0 2px 12px rgba(0,0,0,.65);
 }
 #hud h1 { font-size: clamp(26px, 5vw, 42px); letter-spacing: .04em; font-weight: 600; }
 #hint { margin-top: 6px; font-size: clamp(13px, 2.6vw, 16px); opacity: .92; font-style: italic; }
 #progress { margin-top: 12px; display: flex; gap: 10px; justify-content: center; }
 .dot {
   width: 13px; height: 13px; border-radius: 50%;
-  border: 2px solid rgba(245,233,211,.85); background: transparent;
+  border: 2px solid rgba(255,243,214,.9); background: transparent;
   transition: background .5s, box-shadow .5s;
 }
-.dot.on { background: #ffb84d; box-shadow: 0 0 14px #ffb84d; }
+.dot.on { background: #ffb84d; box-shadow: 0 0 14px #ffb84d; border-color:#ffe1a8; }
 
 #caption {
   position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%);
   max-width: min(560px, 88vw); padding: 12px 20px; text-align: center;
-  background: rgba(20, 26, 40, .72); color: #f5e9d3; border: 1px solid rgba(255,184,77,.45);
+  background: rgba(20, 26, 40, .72); color: #fff3d6; border: 1px solid rgba(255,184,77,.45);
   border-radius: 14px; font-size: clamp(14px, 3vw, 17px); line-height: 1.45;
   pointer-events: none; backdrop-filter: blur(4px);
 }
@@ -28,8 +28,8 @@ html, body { height: 100%; overflow: hidden; background: #1a2233; font-family: G
 #finale {
   position: fixed; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 14px; text-align: center;
-  background: radial-gradient(ellipse at center, rgba(20,26,40,.25), rgba(10,14,24,.78));
-  color: #f5e9d3; padding: 24px;
+  background: radial-gradient(ellipse at center, rgba(23,63,66,.22), rgba(9,32,38,.8));
+  color: #fff3d6; padding: 24px;
 }
 #finale[hidden] { display: none; }
 #finale h2 { font-size: clamp(26px, 6vw, 44px); font-weight: 600; text-shadow: 0 2px 16px rgba(0,0,0,.8); }
@@ -40,3 +40,22 @@ html, body { height: 100%; overflow: hidden; background: #1a2233; font-family: G
   box-shadow: 0 4px 20px rgba(255,184,77,.45);
 }
 #again:active { transform: scale(.97); }
+
+
+#dialog {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+  width: min(520px, 90vw); padding: 14px 18px 12px;
+  background: rgba(255, 243, 214, .96); color: #23403f;
+  border: 2px solid #c9973f; border-radius: 18px;
+  box-shadow: 0 12px 34px rgba(0,0,0,.38); z-index: 5;
+}
+#dialog[hidden] { display: none; }
+#dialog-name { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #a85f2a; }
+#dialog-text { margin-top: 6px; font-size: clamp(15px, 3.4vw, 18px); line-height: 1.45; min-height: 2.9em; }
+#dialog-actions { margin-top: 10px; display: flex; gap: 10px; justify-content: flex-end; }
+#dialog-actions button {
+  font: inherit; font-size: 15px; padding: 8px 20px; border-radius: 999px; cursor: pointer;
+  border: 1px solid #2e6f73; background: #2e6f73; color: #fff3d6;
+}
+#dialog-actions #dialog-close { background: transparent; color: #2e6f73; }
+#dialog-actions button:active { transform: scale(.97); }

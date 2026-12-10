@@ -19,7 +19,7 @@
 
 <header id="hud">
   <h1>Sky Workshop</h1>
-  <p id="hint">Drag to look around. Click the workbench, the round window, and the map table.</p>
+  <p id="hint">Drag to look around. Click the workbench, the round window, the map table, and Mira the mechanic.</p>
   <div id="progress" aria-label="Stations activated">
     <span class="dot" id="dot-workbench" title="Workbench"></span>
     <span class="dot" id="dot-window" title="Window"></span>
@@ -28,6 +28,15 @@
 </header>
 
 <div id="caption" hidden></div>
+
+<div id="dialog" hidden role="dialog" aria-label="Talk to Mira">
+  <div id="dialog-name">Mira · Sky Workshop mechanic</div>
+  <p id="dialog-text"></p>
+  <div id="dialog-actions">
+    <button id="dialog-next" type="button">Next</button>
+    <button id="dialog-close" type="button">Close</button>
+  </div>
+</div>
 
 <div id="finale" hidden>
   <h2>The workshop is a cockpit now.</h2>
