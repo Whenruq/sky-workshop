@@ -1,25 +1,30 @@
 // Sky Workshop — one room, three stations, infinite worlds.
-// Skeleton build (2026-12-09): placeholder geometry per station, ready to
-// receive V2Fun GLB assets. Drop a .glb into assets/ with the slot name below
-// and it replaces the placeholder automatically; missing files keep the
+// V2Fun assets installed 2026-12-11: all eight generated models (room, drone,
+// map table, mechanic, window, shelf, chair, lantern) were optimized for the
+// web (geometry simplified, 8K textures resized to 1024, meshopt compressed;
+// 362 MB of originals down to 5.2 MB total) and live in assets/. Each slot
+// below replaces its placeholder automatically; a missing file keeps the
 // placeholder, so the page always runs.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // ---------------------------------------------------------------------------
-// V2Fun asset slots. Generate in this order (see PAKET-BUILD-V2FUN.md):
-// room, drone, map table, mechanic, window, shelf, chair, lantern.
+// V2Fun asset slots. The generated models are normalized (height 1.8, origin
+// at center), so each slot sets the scale that fits its place in the room and
+// an anchor: 'ground' rests the model on the group origin, 'center' centers
+// it there, 'top' hangs it from there.
 const ASSET_SLOTS = {
-  room:      { url: 'assets/room.glb',      scale: 1, position: [0, 0, 0] },
-  drone:     { url: 'assets/drone.glb',     scale: 1, position: [0, 0, 0] },
-  mapTable:  { url: 'assets/map-table.glb', scale: 1, position: [0, 0, 0] },
-  mechanic:  { url: 'assets/mechanic.glb',  scale: 1, position: [0, 0, 0] },
-  window:    { url: 'assets/window.glb',    scale: 1, position: [0, 0, 0] },
-  shelf:     { url: 'assets/shelf.glb',     scale: 1, position: [0, 0, 0] },
-  chair:     { url: 'assets/chair.glb',     scale: 1, position: [0, 0, 0] },
-  lantern:   { url: 'assets/lantern.glb',   scale: 1, position: [0, 0, 0] },
+  room:      { url: 'assets/room.glb',      scale: 1.45, anchor: 'ground', rotationY: -Math.PI / 2 + 0.35 },
+  drone:     { url: 'assets/drone.glb',     scale: 0.7, anchor: 'center' },
+  mapTable:  { url: 'assets/map-table.glb', scale: 1.3,  anchor: 'ground' },
+  mechanic:  { url: 'assets/mechanic.glb',  scale: 1.05, anchor: 'ground' },
+  window:    { url: 'assets/window.glb',    scale: 1.45, anchor: 'center', position: [0, 0, 0.18] },
+  shelf:     { url: 'assets/shelf.glb',     scale: 1.55, anchor: 'ground' },
+  chair:     { url: 'assets/chair.glb',     scale: 0.95, anchor: 'ground', rotationY: -Math.PI / 2 },
+  lantern:   { url: 'assets/lantern.glb',   scale: 0.65, anchor: 'top' },
 };
 
 // ---------------------------------------------------------------------------
@@ -157,7 +162,7 @@ for (let i = 0; i < 11; i++) {
 }
 // Potted sky plant by the window wall
 const plant = new THREE.Group();
-plant.position.set(3.75, 0, -3.0);
+plant.position.set(-3.9, 0, 2.5);
 plant.add(cyl(0.3, 0.22, 0.5, 0xc2452d, 0, 0.25, 0));
 plant.add(cyl(0.05, 0.07, 0.7, 0x4e7a45, 0, 0.8, 0));
 for (let i = 0; i < 6; i++) {
@@ -358,6 +363,10 @@ room.add(drone);
 // inside the brass frame, so it reads clearly from the starting camera.
 const windowGroup = new THREE.Group();
 windowGroup.position.set(0.9, 2.65, -3.38);
+// Living sky view, grouped so it can shrink into the V2Fun porthole glass
+// when the window asset loads (see loadSlot call below).
+const skyView = new THREE.Group();
+windowGroup.add(skyView);
 
 const skyUniforms = {
   topColor: { value: new THREE.Color(0x5ea9dd) },
@@ -373,7 +382,7 @@ const skyDisc = new THREE.Mesh(
   })
 );
 skyDisc.position.z = -0.07;
-windowGroup.add(skyDisc);
+skyView.add(skyDisc);
 
 // Sun / moon disc that travels and changes color with the sky mood
 const sunDisc = new THREE.Mesh(
@@ -381,13 +390,13 @@ const sunDisc = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
 );
 sunDisc.position.set(0.55, 0.62, -0.05);
-windowGroup.add(sunDisc);
+skyView.add(sunDisc);
 const sunGlow = new THREE.Mesh(
   new THREE.CircleGeometry(0.34, 28),
   new THREE.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.35 })
 );
 sunGlow.position.set(0.55, 0.62, -0.055);
-windowGroup.add(sunGlow);
+skyView.add(sunGlow);
 
 // Stars, only visible toward dusk
 const starGeo = new THREE.BufferGeometry();
@@ -403,7 +412,7 @@ const starGeo = new THREE.BufferGeometry();
 const starMat = new THREE.PointsMaterial({
   color: 0xffffff, size: 0.035, transparent: true, opacity: 0, depthWrite: false,
 });
-windowGroup.add(new THREE.Points(starGeo, starMat));
+skyView.add(new THREE.Points(starGeo, starMat));
 
 // Mountain silhouettes along the bottom of the view
 const mountainMat = new THREE.MeshBasicMaterial({ color: 0x5b7fa6 });
@@ -411,12 +420,12 @@ for (const [mx, mh, mw] of [[-0.85, 0.85, 0.95], [-0.15, 0.62, 0.8], [0.62, 0.95
   const peak = new THREE.Mesh(new THREE.ConeGeometry(mw / 2, mh, 5), mountainMat);
   peak.scale.z = 0.12;
   peak.position.set(mx, -1.28 + mh / 2, -0.04);
-  windowGroup.add(peak);
+  skyView.add(peak);
   const snow = new THREE.Mesh(new THREE.ConeGeometry(mw / 6.5, mh / 3.2, 5),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
   snow.scale.z = 0.12;
   snow.position.set(mx, -1.28 + mh - mh / 6.4, -0.035);
-  windowGroup.add(snow);
+  skyView.add(snow);
 }
 
 // Two little floating isles in the view, bobbing gently
@@ -436,7 +445,7 @@ function makeViewIsle(x, y, s) {
   g.position.set(x, y, -0.03);
   g.scale.setScalar(s);
   g.userData = { baseY: y, phase: Math.random() * Math.PI * 2 };
-  windowGroup.add(g);
+  skyView.add(g);
   viewIsles.push(g);
 }
 makeViewIsle(-0.72, 0.18, 1);
@@ -457,7 +466,7 @@ for (let i = 0; i < 4; i++) {
   }
   c.position.set(-0.8 + i * 0.52, 0.72 - (i % 2) * 0.42, -0.02);
   c.userData.speed = 0.035 + i * 0.012;
-  windowGroup.add(c);
+  skyView.add(c);
   viewClouds.push(c);
 }
 
@@ -564,7 +573,8 @@ room.add(hologram);
 // The placeholder group keeps its position/rotation; the model is added
 // inside it and the placeholder meshes are hidden.
 const gltfLoader = new GLTFLoader();
-async function loadSlot(name, group) {
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+async function loadSlot(name, group, { keep = [], onLoad = null } = {}) {
   const slot = ASSET_SLOTS[name];
   if (!slot || !group) return;
   try {
@@ -575,23 +585,42 @@ async function loadSlot(name, group) {
   }
   gltfLoader.load(slot.url, (gltf) => {
     const model = gltf.scene;
+    const bounds = new THREE.Box3().setFromObject(model);
     model.scale.setScalar(slot.scale);
-    model.position.fromArray(slot.position);
+    if (slot.rotationY) model.rotation.y = slot.rotationY;
+    const pos = slot.position ? [...slot.position] : [0, 0, 0];
+    if (slot.anchor === 'ground') pos[1] += -bounds.min.y * slot.scale;
+    if (slot.anchor === 'top') pos[1] += -bounds.max.y * slot.scale;
+    model.position.fromArray(pos);
     model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    for (const child of [...group.children]) child.visible = false;
+    for (const child of [...group.children])
+      if (!keep.includes(child)) child.visible = false;
     group.add(model);
+    if (onLoad) onLoad();
     console.info(`[sky-workshop] V2Fun asset loaded: ${slot.url}`);
   }, undefined, () => console.info(`[sky-workshop] placeholder kept for ${name}`));
 }
 loadSlot('drone', drone);
 loadSlot('mapTable', mapTable);
 loadSlot('mechanic', mechanic);
-loadSlot('window', windowGroup);
+// Window: keep the living sky view, shrunk into the porthole glass.
+loadSlot('window', windowGroup, {
+  keep: [skyView],
+  onLoad: () => {
+    skyView.scale.setScalar(0.52);
+    skyView.position.set(0, -0.02, 0.46);
+  },
+});
 loadSlot('shelf', shelf);
 loadSlot('chair', chair);
 loadSlot('lantern', lantern);
-// 'room' slot: whole-room asset would replace `room` children; enable after
-// checking scale/origin of the generated model, so it is opt-in for now.
+// Room: the generated interior is a narrow vertical slice, so it stands as
+// a diorama of the workshop against the right wall instead of replacing the
+// playable room.
+const roomDiorama = new THREE.Group();
+roomDiorama.position.set(3.72, 0, -0.7);
+room.add(roomDiorama);
+loadSlot('room', roomDiorama);
 
 // ---------------------------------------------------------------------------
 // Station state + interactions
@@ -908,7 +937,7 @@ function animate() {
   if (stations.map.active && holoLevel < 1) holoLevel = Math.min(1, holoLevel + dt * 0.55);
   if (hologram.visible) {
     holoMat.opacity = 0.85 * holoLevel;
-    hologram.position.y = 1.1 + holoLevel * 0.35 + Math.sin(t * 1.3) * 0.03;
+    hologram.position.y = 1.3 + holoLevel * 0.4 + Math.sin(t * 1.3) * 0.03;
     hologram.rotation.y += dt * 0.45;
     const s = 0.6 + holoLevel * 0.4;
     hologram.scale.set(s, s, s);
